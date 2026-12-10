@@ -60,7 +60,7 @@ class _FakeChannel implements WebSocketChannel {
   final incoming = StreamController<String>.broadcast();
 
   @override
-  final sink = _FakeSocketSink();
+  final _FakeSocketSink sink = _FakeSocketSink();
 
   @override
   Future<void> get ready async {}
