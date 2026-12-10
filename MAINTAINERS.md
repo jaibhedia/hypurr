@@ -14,7 +14,7 @@ The mentor manual describes these requirements. [KWoC 2026 mentor manual, pp. 2�
 - The project has an open-source `LICENSE`.
 - KWoC organizers approve the project.
 
-Publish the starter issues and link the project’s public channel from the README before registration. A dedicated public GitHub Discussions area can be proposed as the channel. Confirm with the organizers if you are unsure whether it meets their requirement. Use the current event site for mentor sign-up and the official Discord’s `#queries` channel for current deadlines or program-specific questions. [KWoC 2026](https://kwoc.kossiitkgp.org/), [KWoC Discord](https://discord.gg/N5mbR2RDyw)
+Use the project’s [public GitHub Discussions](https://github.com/jaibhedia/hypurr/discussions) for project questions. Use the current event site for mentor sign-up and the official Discord’s `#queries` channel for current deadlines or program-specific questions. [KWoC 2026](https://kwoc.kossiitkgp.org/), [KWoC Discord](https://discord.gg/N5mbR2RDyw)
 
 ## KWoC dates and evaluations
 
@@ -34,14 +34,12 @@ The student manual calls for one meaningful PR by mid evaluations, two total by 
 
 ## Starter issues
 
-Post these as individual GitHub issues and link them from the README or a project ideas issue. Use `good first issue` for the easy tasks and `help wanted` for the moderate task.
-
 | Level | Issue | Acceptance criteria |
 | --- | --- | --- |
-| Easy | Show an empty price-list state | When there are no displayable symbols, show a readable empty state and cover it in a widget test. Normal price cards still render with a populated fixture. Start in `widgets/price_list.dart`. |
-| Easy | Test `allMids` parsing | Add fixtures for representative symbol prices and a payload with no `mids` value. Assert the expected symbol-to-string map. Start in `data/models/price_model.dart`. |
-| Easy | Cover price formatting on cards | Add widget tests for representative high, low and fractional prices, including the existing decimal precision boundaries. Start in `widgets/asset_price_card.dart`. |
-| Moderate | Show when the price feed is reconnecting | Surface an interrupted connection, visibly distinguish stale prices from live data, and restore the live state after the next valid snapshot. Use a controlled stream test to cover interruption and recovery. Start with the remote data source, price BLoC and home screen. |
+| Easy | [Show an empty price-list state](https://github.com/jaibhedia/hypurr/issues/1) | Explain when there are no displayable symbols and cover it in a widget test. |
+| Easy | [Test `allMids` parsing](https://github.com/jaibhedia/hypurr/issues/2) | Assert the symbol-to-string map for representative data and a payload with no `mids` value. |
+| Easy | [Cover price formatting on cards](https://github.com/jaibhedia/hypurr/issues/3) | Add tests for the existing decimal precision rules and boundaries. |
+| Moderate | [Show when the price feed is reconnecting](https://github.com/jaibhedia/hypurr/issues/4) | Keep last known prices visible with a stale indicator and restore the live state after recovery. |
 
 ## Working with contributors
 

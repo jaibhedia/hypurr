@@ -2,7 +2,7 @@
 
 ## Find something to work on
 
-Open a GitHub Issue for a bug, feature idea, or setup question. Search for a matching issue first. If you want to work on an existing issue, leave a comment with your approach and ask any questions there. Check the [starter issues and roadmap](MAINTAINERS.md#starter-issues) if you are new to Flutter or open source.
+Open a GitHub Issue for a bug or feature idea. Use [GitHub Discussions](https://github.com/jaibhedia/hypurr/discussions) for setup and general project questions. If you want to work on an existing issue, leave a comment with your approach and ask any questions there. Check the [starter issues and roadmap](MAINTAINERS.md#starter-issues) if you are new to Flutter or open source.
 
 For a bug report, include the operating system or browser, Flutter version if relevant, steps to reproduce, and what you expected to see. Include redacted logs or a screenshot if they help. Use the [security reporting instructions](SECURITY.md) for sensitive reports.
 

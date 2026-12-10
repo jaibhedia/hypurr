@@ -25,14 +25,14 @@ See the [device testing guide](docs/testing.md) for Android and iPhone testing w
 | `lib/features/price_tracker/data/` | Subscription, message parsing and retry logic |
 | `lib/features/price_tracker/domain/` | Price entities, repository contract and use cases |
 | `lib/features/price_tracker/presentation/` | Price BLoC, states and widgets |
-| `test/` | Price screen smoke test with an in-memory price stream |
+| `test/` | Offline checks for the price screen and WebSocket recovery |
 
 See [architecture notes](Notes.md) for dependency injection, stream handling and common failure points.
 
 ## Contributing
 
-Use GitHub Issues for bugs, suggestions and setup questions. Read the [contribution guide](CONTRIBUTING.md) before opening a pull request. [Maintainer and KWoC notes](MAINTAINERS.md), [code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md) are also available.
+Use [GitHub Discussions](https://github.com/jaibhedia/hypurr/discussions) for setup and project questions. Browse the [KWoC starter issues](MAINTAINERS.md#starter-issues) and read the [contribution guide](CONTRIBUTING.md) before opening a pull request. See the [code of conduct](CODE_OF_CONDUCT.md) and [security reporting policy](SECURITY.md) for community and reporting guidelines.
 
 ## License
 
-This source snapshot has no project license file. See the [publication checklist](docs/publishing.md) for ownership, upstream notices and licensing.
+Hypurr is available under the [MIT License](LICENSE).
