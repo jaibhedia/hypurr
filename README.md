@@ -1,0 +1,38 @@
+# Hypurr
+
+Hypurr is an independent, read-only Flutter app that displays live mid prices from Hyperliquid’s public `allMids` WebSocket feed. It puts BTC and ETH first and shows the other displayed symbols alphabetically. The current list skips raw spot IDs such as `@1`.
+
+Open the app and wait for the price list to load. There is no account, wallet connection, API key, or order entry. [Hyperliquid WebSocket documentation](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions)
+
+## Run locally
+
+Install Flutter with Dart 3.11.4 or newer. The CI workflow pins Flutter 3.41.9. For a quick preview, use Chrome. [Flutter SDK archive](https://docs.flutter.dev/install/archive)
+
+```sh
+flutter doctor
+flutter pub get
+flutter run -d chrome
+```
+
+See the [device testing guide](docs/testing.md) for Android and iPhone testing without simulators, including the GitHub Actions APK and a browser preview over Wi-Fi. The browser preview and live price list require an internet connection.
+
+## Project layout
+
+| Path | Responsibility |
+| --- | --- |
+| `lib/main.dart` | App startup, theme and price screen |
+| `lib/core/` | Dependency registration and WebSocket client |
+| `lib/features/price_tracker/data/` | Subscription, message parsing and retry logic |
+| `lib/features/price_tracker/domain/` | Price entities, repository contract and use cases |
+| `lib/features/price_tracker/presentation/` | Price BLoC, states and widgets |
+| `test/` | Price screen smoke test with an in-memory price stream |
+
+See [architecture notes](Notes.md) for dependency injection, stream handling and common failure points.
+
+## Contributing
+
+Use GitHub Issues for bugs, suggestions and setup questions. Read the [contribution guide](CONTRIBUTING.md) before opening a pull request. [Maintainer and KWoC notes](MAINTAINERS.md), [code of conduct](CODE_OF_CONDUCT.md), and [security reporting](SECURITY.md) are also available.
+
+## License
+
+This source snapshot has no project license file. See the [publication checklist](docs/publishing.md) for ownership, upstream notices and licensing.
