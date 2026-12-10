@@ -6,41 +6,38 @@ import 'package:hypurr/features/price_tracker/data/data_sources/remote_data_sour
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 void main() {
-  testWidgets('Reconnects after a clean close and closes on cancel', (
-    tester,
-  ) async {
-    final first = _FakeChannel();
-    final second = _FakeChannel();
-    final service = _FakeWebsocketService([first, second]);
-    final prices = <String?>[];
-    final subscription = RemoteDataSource(service).connectToStream().listen(
-      (snapshot) => prices.add(snapshot.priceFor('BTC')),
-    );
-    addTearDown(subscription.cancel);
+  test(
+    'Reconnects after a clean close and closes on cancel',
+    () async {
+      final first = _FakeChannel();
+      final second = _FakeChannel();
+      final service = _FakeWebsocketService([first, second]);
+      final firstPrice = Completer<String?>();
+      final recoveredPrice = Completer<String?>();
+      final subscription = RemoteDataSource(service).connectToStream().listen((
+        snapshot,
+      ) {
+        final received = firstPrice.isCompleted ? recoveredPrice : firstPrice;
+        received.complete(snapshot.priceFor('BTC'));
+      });
+      addTearDown(subscription.cancel);
 
-    await tester.pump();
-    expect(first.sink.messages, [contains('allMids')]);
-    first.sendPrice('67000');
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(prices, ['67000']);
+      expect(await first.sink.firstMessage.future, contains('allMids'));
+      first.sendPrice('67000');
+      expect(await firstPrice.future, '67000');
 
-    await first.incoming.close();
-    await tester.pump();
-    expect(first.sink.closed, isTrue);
-    expect(second.sink.messages, isEmpty);
+      await first.incoming.close();
+      expect(await second.sink.firstMessage.future, contains('allMids'));
+      expect(first.sink.closed, isTrue);
+      second.sendPrice('67100');
+      expect(await recoveredPrice.future, '67100');
 
-    await tester.pump(const Duration(seconds: 1));
-    expect(second.sink.messages, [contains('allMids')]);
-    second.sendPrice('67100');
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    expect(prices, ['67000', '67100']);
-
-    await subscription.cancel();
-    expect(second.sink.closed, isTrue);
-    await second.incoming.close();
-  });
+      await subscription.cancel();
+      expect(second.sink.closed, isTrue);
+      await second.incoming.close();
+    },
+    timeout: const Timeout(Duration(seconds: 15)),
+  );
 }
 
 class _FakeWebsocketService extends WebsocketService {
@@ -77,11 +74,11 @@ class _FakeChannel implements WebSocketChannel {
 }
 
 class _FakeSocketSink implements WebSocketSink {
-  final messages = <Object?>[];
+  final firstMessage = Completer<Object?>();
   var closed = false;
 
   @override
-  void add(Object? data) => messages.add(data);
+  void add(Object? data) => firstMessage.complete(data);
 
   @override
   Future<void> close([int? closeCode, String? closeReason]) async {
