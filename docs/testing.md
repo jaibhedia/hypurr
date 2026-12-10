@@ -2,7 +2,7 @@
 
 ## Automated checks
 
-Run these from the repository root with Flutter installed. The widget test supplies fixed prices through an in-memory stream and runs without a phone, emulator, or connection to Hyperliquid. Dependency downloads may need internet access.
+Run these from the repository root with Flutter installed. The tests use in-memory streams to check the price screen and simulate a server disconnect. They run without a phone, emulator, or connection to Hyperliquid. Dependency downloads may need internet access.
 
 ```sh
 flutter pub get
