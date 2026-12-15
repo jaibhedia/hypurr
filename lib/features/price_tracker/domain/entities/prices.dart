@@ -15,3 +15,21 @@ class AllMids {
   /// Returns the mid price for a given [coin] symbol, or null if not found.
   String? priceFor(String coin) => mids[coin];
 }
+
+/// Event emitted by the price feed stream to represent either a fresh price
+/// snapshot or an interrupted connection that is attempting to recover.
+sealed class PriceFeedEvent {
+  const PriceFeedEvent();
+}
+
+/// Live snapshot of mid prices received from the feed.
+final class PriceFeedSnapshot extends PriceFeedEvent {
+  final AllMids mids;
+
+  const PriceFeedSnapshot(this.mids);
+}
+
+/// Indicates that the underlying feed dropped and is reconnecting.
+final class PriceFeedReconnecting extends PriceFeedEvent {
+  const PriceFeedReconnecting();
+}

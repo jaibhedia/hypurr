@@ -4,8 +4,9 @@ import 'package:hypurr/features/price_tracker/presentation/widgets/asset_price_c
 
 class PriceList extends StatelessWidget {
   final AllMids mids;
+  final bool isStale;
 
-  const PriceList({super.key, required this.mids});
+  const PriceList({super.key, required this.mids, this.isStale = false});
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +30,11 @@ class PriceList extends StatelessWidget {
         final symbol = sortedKeys[index];
         final price = mids.mids[symbol]!;
 
-        return AssetPriceCard(assetName: symbol, price: price);
+        return AssetPriceCard(
+          assetName: symbol,
+          price: price,
+          isStale: isStale,
+        );
       },
     );
   }
