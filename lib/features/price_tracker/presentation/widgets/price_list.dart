@@ -22,6 +22,17 @@ class PriceList extends StatelessWidget {
       return a.compareTo(b);
     });
 
+    if (sortedKeys.isEmpty) {
+      return Center(
+        child: Text(
+          'No price data available right now!',
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+        ),
+      );
+    }
+
     return ListView.builder(
       itemCount: sortedKeys.length,
       padding: const EdgeInsets.symmetric(vertical: 16),
