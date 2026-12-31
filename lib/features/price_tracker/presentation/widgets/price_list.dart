@@ -24,11 +24,15 @@ class PriceList extends StatelessWidget {
 
     if (sortedKeys.isEmpty) {
       return Center(
-        child: Text(
-          'No price data available right now!',
-          style: Theme.of(
-            context,
-          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: Text(
+            'No price data available right now!',
+            textAlign: TextAlign.center,
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+          ),
         ),
       );
     }

@@ -51,13 +51,22 @@ void main() {
       expect(find.text('No price data available right now!'), findsNothing);
     });
 
-    testWidgets('shows valid assets and hides special IDs', (tester) async {
+    testWidgets('shows valid assets in sorted order and hides special IDs', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         const MaterialApp(
           home: Scaffold(
             body: PriceList(
               mids: AllMids(
-                mids: {'BTC': '67000', '@1': '1.02', 'ETH': '3000'},
+                mids: {
+                  'ZOO': '10',
+                  'BTC': '67000',
+                  'SOL': '150',
+                  '@1': '1.02',
+                  'ETH': '3000',
+                  'ADA': '0.5',
+                },
               ),
             ),
           ),
@@ -66,8 +75,23 @@ void main() {
 
       expect(find.text('BTC'), findsOneWidget);
       expect(find.text('ETH'), findsOneWidget);
+      expect(find.text('ADA'), findsOneWidget);
+      expect(find.text('SOL'), findsOneWidget);
+      expect(find.text('ZOO'), findsOneWidget);
+
       expect(find.text('@1'), findsNothing);
       expect(find.text('No price data available right now!'), findsNothing);
+
+      final btcPosition = tester.getTopLeft(find.text('BTC')).dy;
+      final ethPosition = tester.getTopLeft(find.text('ETH')).dy;
+      final adaPosition = tester.getTopLeft(find.text('ADA')).dy;
+      final solPosition = tester.getTopLeft(find.text('SOL')).dy;
+      final zooPosition = tester.getTopLeft(find.text('ZOO')).dy;
+
+      expect(btcPosition, lessThan(ethPosition));
+      expect(ethPosition, lessThan(adaPosition));
+      expect(adaPosition, lessThan(solPosition));
+      expect(solPosition, lessThan(zooPosition));
     });
   });
 }
