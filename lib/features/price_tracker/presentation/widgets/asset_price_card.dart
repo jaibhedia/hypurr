@@ -3,16 +3,25 @@ import 'package:flutter/material.dart';
 class AssetPriceCard extends StatelessWidget {
   final String assetName;
   final String price;
+  final bool isStale;
 
   const AssetPriceCard({
     super.key,
     required this.assetName,
     required this.price,
+    this.isStale = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final staleColor = theme.brightness == Brightness.dark
+        ? Colors.amberAccent
+        : Colors.amber.shade900;
+    final badgeColor = isStale ? staleColor : Colors.greenAccent;
+    final badgeBackground = (isStale ? Colors.amber : Colors.greenAccent)
+        .withAlpha(26);
+    final badgeLabel = isStale ? 'Stale' : 'Live';
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -71,19 +80,20 @@ class AssetPriceCard extends StatelessWidget {
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w900,
                   fontFamily: 'monospace',
+                  color: isStale ? theme.colorScheme.onSurfaceVariant : null,
                 ),
               ),
               Container(
                 margin: const EdgeInsets.only(top: 4),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: Colors.greenAccent.withAlpha(26),
+                  color: badgeBackground,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
-                  'Live',
+                  badgeLabel,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: Colors.greenAccent,
+                    color: badgeColor,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

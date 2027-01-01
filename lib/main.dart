@@ -105,6 +105,16 @@ class _MyHomePageState extends State<MyHomePage> {
             case PriceStreamActiveState(:final priceStreamData):
               return PriceList(mids: priceStreamData);
 
+            case PriceStreamReconnectingState(:final priceStreamData):
+              return Column(
+                children: [
+                  const _ReconnectingBanner(),
+                  Expanded(
+                    child: PriceList(mids: priceStreamData, isStale: true),
+                  ),
+                ],
+              );
+
             case PriceStreamClosedState():
               return const Center(child: Text("Stream Closed"));
 
@@ -112,6 +122,51 @@ class _MyHomePageState extends State<MyHomePage> {
               return const Center(child: Text("Stopping..."));
           }
         },
+      ),
+    );
+  }
+}
+
+class _ReconnectingBanner extends StatelessWidget {
+  const _ReconnectingBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final accentColor = theme.brightness == Brightness.dark
+        ? Colors.amberAccent
+        : Colors.amber.shade900;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.amber.withAlpha(26),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accentColor.withAlpha(77)),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: accentColor,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Reconnecting to Hyperliquid... Showing last known prices',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: accentColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

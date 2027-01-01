@@ -3,41 +3,82 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hypurr/core/websocket.dart';
 import 'package:hypurr/features/price_tracker/data/data_sources/remote_data_source.dart';
+import 'package:hypurr/features/price_tracker/domain/entities/prices.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 void main() {
-  test(
-    'Reconnects after a clean close and closes on cancel',
-    () async {
-      final first = _FakeChannel();
-      final second = _FakeChannel();
-      final service = _FakeWebsocketService([first, second]);
-      final firstPrice = Completer<String?>();
-      final recoveredPrice = Completer<String?>();
-      final subscription = RemoteDataSource(service).connectToStream().listen((
-        snapshot,
-      ) {
-        final received = firstPrice.isCompleted ? recoveredPrice : firstPrice;
-        received.complete(snapshot.priceFor('BTC'));
-      });
-      addTearDown(subscription.cancel);
+  test('Reconnects after a clean close and closes on cancel', () async {
+    final first = _FakeChannel();
+    final second = _FakeChannel();
+    final service = _FakeWebsocketService([first, second]);
+    final firstPrice = Completer<String?>();
+    final reconnecting = Completer<void>();
+    final recoveredPrice = Completer<String?>();
+    final subscription = RemoteDataSource(service).connectToStream().listen((
+      event,
+    ) {
+      switch (event) {
+        case PriceFeedSnapshot(:final mids):
+          final received = firstPrice.isCompleted ? recoveredPrice : firstPrice;
+          received.complete(mids.priceFor('BTC'));
+        case PriceFeedReconnecting():
+          if (!reconnecting.isCompleted) {
+            reconnecting.complete();
+          }
+      }
+    });
+    addTearDown(subscription.cancel);
 
-      expect(await first.sink.firstMessage.future, contains('allMids'));
-      first.sendPrice('67000');
-      expect(await firstPrice.future, '67000');
+    expect(await first.sink.firstMessage.future, contains('allMids'));
+    first.sendPrice('67000');
+    expect(await firstPrice.future, '67000');
 
-      await first.incoming.close();
-      expect(await second.sink.firstMessage.future, contains('allMids'));
-      expect(first.sink.closed, isTrue);
-      second.sendPrice('67100');
-      expect(await recoveredPrice.future, '67100');
+    await first.incoming.close();
+    await reconnecting.future;
+    expect(await second.sink.firstMessage.future, contains('allMids'));
+    expect(first.sink.closed, isTrue);
+    second.sendPrice('67100');
+    expect(await recoveredPrice.future, '67100');
 
-      await subscription.cancel();
-      expect(second.sink.closed, isTrue);
-      await second.incoming.close();
-    },
-    timeout: const Timeout(Duration(seconds: 15)),
-  );
+    await subscription.cancel();
+    expect(second.sink.closed, isTrue);
+    await second.incoming.close();
+  }, timeout: const Timeout(Duration(seconds: 15)));
+
+  test('Emits reconnecting when stream errors before first snapshot', () async {
+    final first = _FakeChannel();
+    final second = _FakeChannel();
+    final service = _FakeWebsocketService([first, second]);
+    final reconnecting = Completer<void>();
+    final recoveredPrice = Completer<String?>();
+    final subscription = RemoteDataSource(service).connectToStream().listen((
+      event,
+    ) {
+      switch (event) {
+        case PriceFeedSnapshot(:final mids):
+          if (!recoveredPrice.isCompleted) {
+            recoveredPrice.complete(mids.priceFor('BTC'));
+          }
+        case PriceFeedReconnecting():
+          if (!reconnecting.isCompleted) {
+            reconnecting.complete();
+          }
+      }
+    });
+    addTearDown(subscription.cancel);
+
+    expect(await first.sink.firstMessage.future, contains('allMids'));
+    first.incoming.addError(StateError('Socket failure'));
+
+    await reconnecting.future;
+    expect(await second.sink.firstMessage.future, contains('allMids'));
+    second.sendPrice('67200');
+    expect(await recoveredPrice.future, '67200');
+
+    await subscription.cancel();
+    await first.incoming.close();
+    await second.incoming.close();
+  }, timeout: const Timeout(Duration(seconds: 15)));
 }
 
 class _FakeWebsocketService extends WebsocketService {

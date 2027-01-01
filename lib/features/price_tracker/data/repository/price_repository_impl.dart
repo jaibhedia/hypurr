@@ -10,7 +10,7 @@ class PriceRepositoryImpl implements PriceRepository {
   PriceRepositoryImpl(this._remoteDataSource);
 
   @override
-  Either<Failure, Stream<AllMids>> subscribeToStream() {
+  Either<Failure, Stream<PriceFeedEvent>> subscribeToStream() {
     try {
       var result = _remoteDataSource.connectToStream();
       return right(result);

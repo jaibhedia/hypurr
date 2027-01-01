@@ -14,4 +14,10 @@ final class PriceStreamActiveState extends PriceState {
   PriceStreamActiveState(this.priceStreamData);
 }
 
+final class PriceStreamReconnectingState extends PriceState {
+  final AllMids priceStreamData;
+
+  PriceStreamReconnectingState(this.priceStreamData);
+}
+
 final class PriceStreamClosedState extends PriceState {}

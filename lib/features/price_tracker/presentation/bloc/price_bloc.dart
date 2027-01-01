@@ -31,11 +31,23 @@ final class PriceBloc extends Bloc<PriceEvent, PriceState> {
         log("Error subscribing to stream: $err");
       },
       (stream) async {
-        // Listen to the stream
-        await emit.forEach<AllMids>(
+        AllMids? lastKnownPrices;
+
+        // Listen to the stream while keeping the last known prices on drop.
+        await emit.onEach<PriceFeedEvent>(
           stream,
-          onData: (data) {
-            return PriceStreamActiveState(data);
+          onData: (feedEvent) {
+            switch (feedEvent) {
+              case PriceFeedSnapshot(:final mids):
+                lastKnownPrices = mids;
+                emit(PriceStreamActiveState(mids));
+              case PriceFeedReconnecting():
+                final cachedPrices = lastKnownPrices;
+                if (cachedPrices != null &&
+                    state is! PriceStreamReconnectingState) {
+                  emit(PriceStreamReconnectingState(cachedPrices));
+                }
+            }
           },
         );
       },
